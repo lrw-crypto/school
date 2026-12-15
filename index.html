@@ -79,6 +79,24 @@ footer{max-width:1180px;margin:0 auto;padding:6px 16px 30px;font-size:.8rem;colo
 footer a{color:var(--brand)}
 .legend{font-size:.8rem;color:var(--muted);line-height:1.7}
 [hidden]{display:none!important}
+/* 跨考區 */
+#cross{max-width:1180px;margin:0 auto 30px;padding:0 16px}
+.xbox{background:var(--card);border:2px solid #0ea5c6;border-radius:14px;padding:18px}
+.xbox h2{margin:0 0 4px;font-size:1.15rem}
+.xbox>p{margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+.xnote{background:#ecfeff;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-bottom:12px;line-height:1.7}
+.xall{display:inline-block;border:0;background:#0e7490;color:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:12px}
+.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.xg{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;font:inherit;cursor:pointer;transition:.12s;border-left:5px solid var(--c)}
+.xg:hover,.xg:focus-visible{box-shadow:0 4px 14px rgba(0,0,0,.1);transform:translateY(-1px);outline:none}
+.xg .xn{font-weight:800;font-size:1rem}
+.xg .xn small{color:var(--muted);font-weight:600;margin-right:4px}
+.xg .xs{font-size:.8rem;color:#44515e}
+.xg .xs b{color:var(--muted);font-weight:600}
+.xg .xc{font-size:.76rem;color:var(--c);font-weight:700;margin-top:2px}
+.xg .xshare{font-size:.74rem;color:#0e7490}
+select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:.88rem}
+.subjinfo{font-size:.8rem;color:var(--muted);margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -142,18 +160,63 @@ footer a{color:var(--brand)}
 「115 通過標準」依序為各科（或合併科目）最低通過級分，以及同級分超額篩選的級分和。
 115 標準中的「—」代表該科去年不篩選。顯示「新系科或名稱變更」的校系在 115 年沒有同名同群類的資料。
 </div>
-<p>資料來源：技專校院招生委員會聯合會〈116 學年度四技二專甄選入學 校系科(組)、學程資料檔_輔導考生用-一般組〉與〈115 學年度第一階段各校系科組學程統一入學測驗篩選標準〉（01 機械群、06 土木與建築群、15 外語群英語類、09 商業與管理群、21 資管類）。僅收錄一般組、校名含「國立」的校系。報名前請以 <a href="https://www.jctv.ntut.edu.tw/enter42/apply/contents.php?academicYear=116&subId=183" target="_blank" rel="noopener">甄選委員會官方簡章</a> 為準。</p>
+<p>資料來源：技專校院招生委員會聯合會〈116 學年度四技二專甄選入學 校系科(組)、學程資料檔_輔導考生用-一般組〉、〈116 學年度甄選群(類)別及科目對照表〉與〈115 學年度第一階段各校系科組學程統一入學測驗篩選標準〉（全部群類）。僅收錄一般組、校名含「國立」的校系。報名前請以 <a href="https://www.jctv.ntut.edu.tw/enter42/apply/contents.php?academicYear=116&subId=183" target="_blank" rel="noopener">甄選委員會官方簡章</a> 為準。</p>
 </footer>
+
+<!-- 跨考查詢：全部統測甄選群類 -->
+<section id="cross">
+<div class="xbox">
+<h2>跨考查詢｜全部 20 個統測甄選群類</h2>
+<p>想跨群報名的同學，先看下面各群類的統測考科，再點進去勾選科目，就能看到那個群類第一階段只看這幾科的國立校系。</p>
+<div class="xnote">
+<b>考科相同、可以互跨的群類：</b><br>
+・09 商業與管理群、21 資管類：國文、英文、數學B、專業一、專業二完全相同。<br>
+・15 外語群英語類、16 外語群日語類：專業一和商管群一樣（商業概論、數位科技概論、數位科技應用），專業二不同。<br>
+・03 電機類、04 資電類：專業一相同（基本電學、電子學及實習），專業二不同。<br>
+・12 幼保類、13 生活應用類：專業一相同（家政概論、家庭教育）；10 衛護類、14 農業群：專業一都是生物(B)。<br>
+・數學分三種：機械、動機、電機、資電、化工、土建是數學C；衛護、幼保、生活應用、影視是數學A；其他群類是數學B。
+</div>
+<button class="xall" data-g="all">全部群類一起查 →</button>
+<div class="xgrid" id="xgrid"></div>
+</div>
+</section>
 
 <script src="data.js"></script>
 <script>
 const SUBJ = ['國文','英文','數學','專一','專二'];
+// 116 統測群類考科（簡章「甄選群(類)別及科目對照表」）
+const CAT = [
+ ['01','機械群','C','機件原理、機械力學','機械製造、機械基礎實習、機械製圖實習','#1d4ed8'],
+ ['02','動力機械群','C','應用力學、引擎原理、底盤原理','引擎實習、底盤實習、電工電子實習','#1e40af'],
+ ['03','電機與電子群電機類','C','基本電學、基本電學實習、電子學、電子學實習','電工機械、電工機械實習','#4338ca'],
+ ['04','電機與電子群資電類','C','基本電學、基本電學實習、電子學、電子學實習','微處理機、數位邏輯設計、程式設計實習','#6d28d9'],
+ ['05','化工群','C','基礎化工、化工裝置','普通化學、普通化學實習、分析化學、分析化學實習','#0369a1'],
+ ['06','土木與建築群','C','基礎工程力學、材料與試驗','測量實習、製圖實習','#b45309'],
+ ['07','設計群','B','色彩原理、造形原理、設計概論','基本設計實習、繪畫基礎實習、基礎圖學實習','#c026d3'],
+ ['09','商管群','B','商業概論、數位科技概論、數位科技應用','會計學、經濟學','#0f766e'],
+ ['10','衛生與護理類','A','生物(B)','健康與護理','#dc2626'],
+ ['11','食品群','B','食品加工、食品加工實習','食品化學與分析、食品化學與分析實習','#ca8a04'],
+ ['12','家政群幼保類','A','家政概論、家庭教育','嬰幼兒發展照護實務','#db2777'],
+ ['13','家政群生活應用類','A','家政概論、家庭教育','多媒材創作實務','#e11d48'],
+ ['14','農業群','B','生物(B)','農業概論','#15803d'],
+ ['15','外語群英語類','B','商業概論、數位科技概論、數位科技應用','英文閱讀與寫作','#be185d'],
+ ['16','外語群日語類','B','商業概論、數位科技概論、數位科技應用','日文閱讀與翻譯','#9d174d'],
+ ['17','餐旅群','B','觀光餐旅業導論','餐飲服務技術、飲料實務','#ea580c'],
+ ['18','海事群','B','船藝','輪機','#075985'],
+ ['19','水產群','B','水產概要','水產生物實務','#0891b2'],
+ ['20','藝術群影視類','A','藝術概論','展演實務、音像藝術展演實務','#7c3aed'],
+ ['21','資管類','B','商業概論、數位科技概論、數位科技應用','會計學、經濟學','#2563eb']
+];
+const CATG = Object.fromEntries(CAT.map(c=>[c[1],{code:c[0],math:'數學'+c[2],p1:c[3],p2:c[4],color:c[5]}]));
+const darken=h=>'#'+h.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*.62).toString(16).padStart(2,'0')).join('');
 const GROUPS = {
   mech:  {name:'機械群', sub:'01 機械群', gs:['機械群'], math:'數學C', color:'#1d4ed8', dark:'#1e3a8a', soft:'#e8efff', eg:'北科 機械'},
   civil: {name:'土木建築群', sub:'06 土木與建築群', gs:['土木與建築群'], math:'數學C', color:'#b45309', dark:'#7c2d12', soft:'#fef3c7', eg:'營建、土木'},
   eng:   {name:'應用英語群', sub:'15 外語群英語類', gs:['外語群英語類'], math:'數學B', color:'#be185d', dark:'#831843', soft:'#fce7f3', eg:'應用英語、高科'},
   biz:   {name:'商管群＋資管類', sub:'09 商業與管理群・21 資管類（考科相同可互跨）', gs:['商管群','資管類'], math:'數學B', color:'#0f766e', dark:'#115e59', soft:'#e6f4f2', eg:'高科 智慧商務、資管'}
 };
+CAT.forEach(([code,g,m,p1,p2,color])=>{GROUPS['g'+code]={name:(code==='09'?'商業與管理群':g),sub:`${code} ${code==='09'?'商業與管理群':g}`,gs:[g],math:'數學'+m,color,dark:darken(color),soft:'#f1f5f9',eg:'學校或系名'};});
+GROUPS.all={name:'全部群類（跨考）',sub:'全部 20 個統測甄選群類',gs:CAT.map(c=>c[1]),math:'數學',color:'#0e7490',dark:'#164e63',soft:'#ecfeff',eg:'北科、高科 資管、設計'};
 const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false};
 const $ = id=>document.getElementById(id);
 
@@ -165,6 +228,18 @@ $('groups').innerHTML = Object.entries(GROUPS).map(([k,g])=>{
 }).join('');
 $('groups').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(b)location.hash=b.dataset.g;});
 $('back').addEventListener('click',()=>{location.hash='';});
+const shareP1={};CAT.forEach(c=>{(shareP1[c[3]]=shareP1[c[3]]||[]).push(c[0]);});
+$('xgrid').innerHTML=CAT.map(([code,g,m,p1,p2,color])=>{
+  const n=DATA.filter(d=>d.g===g).length;
+  const sh=shareP1[p1].filter(x=>x!==code);
+  return `<button class="xg" data-g="g${code}" style="--c:${color}">
+   <span class="xn"><small>${code}</small>${code==='09'?'商業與管理群':g}</span>
+   <span class="xs"><b>共同：</b>國文、英文、數學${m}</span>
+   <span class="xs"><b>專一：</b>${p1}</span>
+   <span class="xs"><b>專二：</b>${p2}</span>
+   ${sh.length?`<span class="xshare">專業一與 ${sh.join('、')} 相同</span>`:''}
+   <span class="xc">國立校系 ${n} 個 →</span></button>`;}).join('');
+document.getElementById('cross').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g;});
 
 function seg(id,key){
   const el=$(id);
@@ -190,7 +265,7 @@ function route(){
   const g=GROUPS[k];
   const root=document.documentElement.style;
   if(!g){
-    state.g=null;$('home').hidden=false;$('query').hidden=true;$('back').hidden=true;
+    state.g=null;$('home').hidden=false;$('cross').hidden=false;$('query').hidden=true;$('back').hidden=true;
     root.removeProperty('--brand');root.removeProperty('--brand-dark');root.removeProperty('--brand-soft');
     $('title').textContent='草屯商工｜116 學年度四技二專甄選入學 國立校系查詢';
     $('subtitle').textContent='請先點選你報考的群別，再勾選統測科目開始查詢。';
@@ -199,7 +274,7 @@ function route(){
   }
   state.g=k;resetFilters();
   root.setProperty('--brand',g.color);root.setProperty('--brand-dark',g.dark);root.setProperty('--brand-soft',g.soft);
-  $('home').hidden=true;$('query').hidden=false;$('back').hidden=false;
+  $('home').hidden=true;$('cross').hidden=true;$('query').hidden=false;$('back').hidden=false;
   $('title').textContent=`116 甄選入學｜${g.name} 國立校系查詢`;
   $('subtitle').textContent='勾選你要使用的統測科目，找出第一階段只看這幾科的國立校系，並對照 115 年第一階段通過標準。';
   document.title=`草屯商工｜${g.name} 116 甄選查詢`;
@@ -207,10 +282,13 @@ function route(){
   $('subjects').innerHTML=full.map((s,i)=>`<label class="subj"><input type="checkbox" data-i="${i}"><span>${s}</span></label>`).join('');
   $('subjects').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{state.sel[+e.target.dataset.i]=e.target.checked;render();}));
   const grpEl=$('grp');
-  if(g.gs.length>1){grpEl.hidden=false;grpEl.innerHTML=`<button data-v="all" class="on">${g.gs.join('＋')}</button>`+g.gs.map(x=>`<button data-v="${x}">只看${x}</button>`).join('');}
+  if(g.gs.length>3){grpEl.hidden=false;grpEl.innerHTML=`<select class="gsel" aria-label="群類"><option value="all">全部群類</option>${CAT.map(c=>`<option value="${c[1]}">${c[0]} ${c[1]}</option>`).join('')}</select>`;
+    grpEl.querySelector('select').addEventListener('change',e=>{state.grp=e.target.value;render();});}
+  else if(g.gs.length>1){grpEl.hidden=false;grpEl.innerHTML=`<button data-v="all" class="on">${g.gs.join('＋')}</button>`+g.gs.map(x=>`<button data-v="${x}">只看${x}</button>`).join('');}
   else{grpEl.hidden=true;grpEl.innerHTML='';}
   $('q').placeholder=`搜尋學校或系名，例如：${g.eg}`;
-  $('hint').textContent=(k==='biz'?'商管群與資管類的統測考科相同（國文、英文、數學B、專業一、專業二），可以互跨報名。':`${g.sub}的統測考科：國文、英文、${g.math}、專業一、專業二。`)+'「篩選倍率」欄位有數字的科目，就是 116 年第一階段要看的科目。';
+  const ci=g.gs.length===1?CATG[g.gs[0]]:null;
+  $('hint').textContent=(k==='all'?'各群類的專業一、專業二內容不同，勾「專業一」代表你報考那個群類的專業一。卡片上會標出群類和它的專業科目。':ci?`${g.sub}的統測考科：國文、英文、${g.math}、專業一（${ci.p1}）、專業二（${ci.p2}）。`:k==='biz'?'商管群與資管類的統測考科相同（國文、英文、數學B、專業一、專業二），可以互跨報名。':`${g.sub}的統測考科：國文、英文、${g.math}、專業一、專業二。`)+' 「篩選倍率」欄位有數字的科目，就是 116 年第一階段要看的科目。';
   render();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -248,7 +326,7 @@ function card(d){
   const ex=extraTie(d);
   const multi=GROUPS[state.g].gs.length>1;
   const tags=[];
-  if(multi)tags.push(`<span class="tag ${d.g==='資管類'?'i':'g'}">${d.g}</span>`);
+  if(multi)tags.push(`<span class="tag ${d.g==='資管類'?'i':'g'}">${CATG[d.g].code} ${d.g}</span>`);
   if(d.k==='大學')tags.push('<span class="tag">一般大學</span>');
   if(d.k==='專科')tags.push('<span class="tag">二專</span>');
   if(!d.p)tags.push('<span class="tag n">新系科或名稱變更</span>');
@@ -275,7 +353,7 @@ function card(d){
     p115=`<div class="nodata">新系科或名稱變更<br><span style="font-weight:400">115 年無同名同群類資料</span></div>`;
   }
   return `<article class="card">
-  <div class="top"><div class="school">${d.s}｜代碼 ${d.c}</div><div class="dept">${d.d}</div><div class="tags">${tags.join('')}</div></div>
+  <div class="top"><div class="school">${d.s}｜代碼 ${d.c}</div><div class="dept">${d.d}</div><div class="tags">${tags.join('')}</div>${state.g==='all'?`<div class="subjinfo">考科：國文、英文、${CATG[d.g].math}｜專一 ${CATG[d.g].p1}｜專二 ${CATG[d.g].p2}</div>`:''}</div>
   <div class="cols">
    <div class="sec">
     <h3>116 年甄選標準</h3>
