@@ -295,7 +295,8 @@ $('clrScore').addEventListener('click',()=>{state.score=[null,null,null,null,nul
 function resetFilters(){
   state.sel=[false,false,false,false,false];state.mode='exact';state.grp='all';state.kind='all';state.q='';state.incTie=false;
   $('q').value='';$('incTie').checked=false;
-  ['mode','kind'].forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));
+  state.vf='all';
+  ['mode','kind','vf'].forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));
 }
 
 function route(){
@@ -465,7 +466,7 @@ function render(){
   const nNew=list.filter(d=>!d.p).length;
   $('count').innerHTML=any
     ?`勾選 <b>${picked}</b>（${modeTxt}）：共 <b>${list.length}</b> 個校系${nNew?`，其中 ${nNew} 個為新系科或名稱變更`:''}`
-    :`尚未勾選科目，目前列出${g.name}全部 <b>${list.length}</b> 個國立校系`;
+    :`尚未勾選科目，目前列出${g.name}${sc&&state.vf!=='all'?'':'全部 '}<b>${list.length}</b> 個國立校系${sc&&state.vf!=='all'?`（只顯示${state.vf==='ok'?'可能通過':'可能通過＋邊緣'}）`:''}`;
   if(sc)$('count').innerHTML+=`<br>落點（依 115 年標準）：可能通過 <b>${vc.pass}</b>、邊緣 <b>${vc.edge}</b>、未通過 <b>${vc.fail}</b>、無法判斷 <b>${vc.na}</b>`;
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">沒有第一階段只看這些科目的國立校系，試試「不超出勾選範圍」。</div>';
 }
