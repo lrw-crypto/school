@@ -96,6 +96,16 @@ footer a{color:var(--brand)}
 .xg .xc{font-size:.76rem;color:var(--c);font-weight:700;margin-top:2px}
 .xg .xshare{font-size:.74rem;color:#0e7490}
 select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:.88rem}
+.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:640px}
+@media(max-width:600px){.scores{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.scores label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-weight:700}
+.scores input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:1rem}
+.scores .lv{font-size:.82rem;color:var(--brand);font-weight:700;min-height:1.2em}
+.verdict{border-radius:9px;padding:9px 10px;margin-top:8px;font-size:.86rem}
+.verdict .vh{font-weight:800;font-size:.95rem;margin-bottom:4px}
+.v-pass{background:#dcfce7;color:#166534}.v-edge{background:var(--warn-soft);color:var(--warn)}.v-fail{background:#fee2e2;color:#991b1b}.v-na{background:#eef1f4;color:#44515e}
+.verdict ul{margin:2px 0 0;padding-left:18px}
+.tag.ok{background:#dcfce7;color:#166534}.tag.ed{background:var(--warn-soft);color:var(--warn)}.tag.no{background:#fee2e2;color:#991b1b}
 .subjinfo{font-size:.8rem;color:var(--muted);margin:2px 0 6px}
 </style>
 </head>
@@ -144,6 +154,17 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 <button data-v="專科">國立專科</button>
 </div>
 </div>
+<h2 style="margin-top:16px">② 輸入統測分數（選填，用 115 年級距換算級分並判斷落點）</h2>
+<div class="scores" id="scores"></div>
+<div class="row">
+<div class="seg" id="vf">
+<button data-v="all" class="on">全部落點</button>
+<button data-v="ok">只看可能通過</button>
+<button data-v="okedge">通過＋邊緣</button>
+</div>
+<button class="btn" id="clrScore">清除分數</button>
+</div>
+<p class="hint" id="scoreHint">輸入 0～100 分。級分依 115 學年度「各招生群類考科級距表」換算；116 年的級距要等統測放榜後才公布，會因各科最高分不同而略有差異，結果僅供參考。</p>
 <div class="row"><input type="search" id="q" placeholder="搜尋學校或系名，例如：北科 機械、高科、營建"></div>
 <p class="hint" id="hint"></p>
 </section>
@@ -182,6 +203,7 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 </section>
 
 <script src="data.js"></script>
+<script src="grade.js"></script>
 <script>
 const SUBJ = ['國文','英文','數學','專一','專二'];
 // 116 統測群類考科（簡章「甄選群(類)別及科目對照表」）
@@ -217,7 +239,8 @@ const GROUPS = {
 };
 CAT.forEach(([code,g,m,p1,p2,color])=>{GROUPS['g'+code]={name:(code==='09'?'商業與管理群':g),sub:`${code} ${code==='09'?'商業與管理群':g}`,gs:[g],math:'數學'+m,color,dark:darken(color),soft:'#f1f5f9',eg:'學校或系名'};});
 GROUPS.all={name:'全部群類（跨考）',sub:'全部 20 個統測甄選群類',gs:CAT.map(c=>c[1]),math:'數學',color:'#0e7490',dark:'#164e63',soft:'#ecfeff',eg:'北科、高科 資管、設計'};
-const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false};
+const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false, vf:'all', score:[null,null,null,null,null]};
+try{const s=JSON.parse(localStorage.getItem('school116score')||'null');if(Array.isArray(s)&&s.length===5)state.score=s;}catch(e){}
 const $ = id=>document.getElementById(id);
 
 // 首頁按鈕
@@ -254,6 +277,21 @@ $('reset').addEventListener('click',()=>{
   $('subjects').querySelectorAll('input').forEach(x=>x.checked=false);render();
 });
 
+function renderScores(){
+  const g=GROUPS[state.g];const full=['國文','英文',g.math,'專業一','專業二'];
+  $('scores').innerHTML=full.map((s,i)=>`<label>${s}<input type="number" inputmode="decimal" min="0" max="100" step="0.01" data-i="${i}" value="${state.score[i]??''}" placeholder="分數"><span class="lv" id="lv${i}"></span></label>`).join('');
+  $('scores').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',e=>{const i=+e.target.dataset.i;const v=e.target.value;state.score[i]=v===''?null:Math.min(100,Math.max(0,+v));localStorage.setItem('school116score',JSON.stringify(state.score));showLevels();render();}));
+  showLevels();
+}
+function showLevels(){
+  const g=GROUPS[state.g];const single=new Set(g.gs.map(x=>CATG[x].code==='21'?'09':CATG[x].code)).size===1;
+  const lv=levels(g.gs[0]);
+  for(let i=0;i<5;i++){const el=$('lv'+i);if(!el)continue;
+    if(state.score[i]==null){el.textContent='';continue;}
+    el.textContent=(i>=3&&!single)?'級分依各群類換算':`→ ${lv[i]} 級分`;}
+}
+seg('vf','vf');
+$('clrScore').addEventListener('click',()=>{state.score=[null,null,null,null,null];localStorage.removeItem('school116score');renderScores();render();});
 function resetFilters(){
   state.sel=[false,false,false,false,false];state.mode='exact';state.grp='all';state.kind='all';state.q='';state.incTie=false;
   $('q').value='';$('incTie').checked=false;
@@ -281,6 +319,7 @@ function route(){
   const full=['國文','英文',g.math,'專業一','專業二'];
   $('subjects').innerHTML=full.map((s,i)=>`<label class="subj"><input type="checkbox" data-i="${i}"><span>${s}</span></label>`).join('');
   $('subjects').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{state.sel[+e.target.dataset.i]=e.target.checked;render();}));
+  renderScores();
   const grpEl=$('grp');
   if(g.gs.length>3){grpEl.hidden=false;grpEl.innerHTML=`<select class="gsel" aria-label="群類"><option value="all">全部群類</option>${CAT.map(c=>`<option value="${c[1]}">${c[0]} ${c[1]}</option>`).join('')}</select>`;
     grpEl.querySelector('select').addEventListener('change',e=>{state.grp=e.target.value;render();});}
@@ -322,6 +361,39 @@ function tieOrder(d){
   return d.tie.map(x=>{const m=x.match(/^指定項目(\d)$/);if(m){const it=d.it[+m[1]-1];return it?it.n:x;}return x.replace('專業','專');}).join(' → ');
 }
 const head=()=>`<tr>${SUBJ.map(s=>`<th>${s}</th>`).join('')}</tr>`;
+// 分數 → 級分（115 級距表）
+function toLevel(score,lows){if(score==null||score==='')return null;const s=+score;if(!(s>0))return 0;for(let i=0;i<15;i++){if(s>=lows[i])return 15-i;}return 0;}
+function levels(g){const code=CATG[g].code;const gt=GRADE.g[code];return state.score.map((s,i)=>toLevel(s,i<3?GRADE.c:(gt?gt[i-3]:GRADE.c)));}
+const hasScore=()=>state.score.some(s=>s!=null&&s!=='');
+const IDX={'國文':0,'英文':1,'數學':2,'專一':3,'專二':4};
+function parseStd(x){const m=x.match(/^(.*)\((\d+)\)$/);if(!m)return null;const subs=[...m[1].matchAll(/國文|英文|數學|專一|專二/g)].map(y=>IDX[y[0]]);return {label:m[1],subs,min:+m[2]};}
+// 依 115 標準判斷第一階段：pass 通過、edge 邊緣、fail 未通過、na 無法判斷
+function verdict(d){
+  if(!d.p)return {k:'na',t:'新系科或名稱變更，沒有 115 年標準可比對'};
+  const lv=levels(d.g);
+  const items=d.p.std.map(parseStd).filter(Boolean);
+  if(d.p.tot){const m=d.p.tot.match(/\((\d+)\)/);if(m)items.push({label:'總級分',subs:d.p.r.map((x,i)=>x?i:-1).filter(i=>i>=0),min:+m[1]});}
+  const need=new Set(items.flatMap(x=>x.subs));
+  const miss=[...need].filter(i=>lv[i]==null);
+  if(miss.length)return {k:'na',t:`還缺 ${miss.map(i=>SUBJ[i]).join('、')} 的分數`};
+  const rows=items.map(x=>{const v=x.subs.reduce((a,i)=>a+lv[i],0);return {...x,v,ok:v>=x.min,eq:v===x.min};});
+  if(d.p.ok==='否')return {k:'pass',t:'115 年報名人數未達預計甄試人數，報名者全數通過第一階段',rows};
+  const fail=rows.filter(r=>!r.ok);
+  if(fail.length)return {k:'fail',t:`${fail.map(r=>r.label).join('、')} 未達 115 年最低級分`,rows};
+  const last=rows[rows.length-1];
+  if(last&&last.eq&&d.p.tb)return {k:'edge',t:`剛好等於最後一關 ${last.label}(${last.min})，115 年有動用同級分超額篩選（${d.p.tb}），要再比超額篩選科目的級分和`,rows};
+  if(last&&last.eq)return {k:'edge',t:`剛好等於最後一關 ${last.label}(${last.min})，處在邊緣`,rows};
+  return {k:'pass',t:'各關級分都達到 115 年最低標準',rows};
+}
+const VTXT={pass:'✓ 可能通過',edge:'△ 邊緣',fail:'✗ 未通過',na:'— 無法判斷'};
+function verdictBox(d,v){
+  const lv=levels(d.g);
+  const same=d.p&&d.p.r.every((x,i)=>Math.abs(x-d.r[i])<1e-9);
+  return `<div class="verdict v-${v.k}"><div class="vh">你的落點：${VTXT[v.k]}</div>
+   <div>你的級分：${SUBJ.map((s,i)=>`${s} ${lv[i]==null?'—':lv[i]}`).join('、')}</div>
+   ${v.rows?`<ul>${v.rows.map(r=>`<li>${r.label}：你 ${r.v} ／ 115 年最低 ${r.min} ${r.ok?'✓':'✗'}</li>`).join('')}</ul>`:''}
+   <div>${v.t}</div>${d.p&&!same?'<div><b>注意：116 年篩選倍率已調整，參考價值較低。</b></div>':''}</div>`;
+}
 function card(d){
   const ex=extraTie(d);
   const multi=GROUPS[state.g].gs.length>1;
@@ -331,6 +403,7 @@ function card(d){
   if(d.k==='專科')tags.push('<span class="tag">二專</span>');
   if(!d.p)tags.push('<span class="tag n">新系科或名稱變更</span>');
   if(ex.length)tags.push(`<span class="tag w">超額篩選另看 ${ex.join('、')}</span>`);
+  if(hasScore()){const k=d._v.k;tags.unshift(`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='fail'?'no':''}">${VTXT[k]}</span>`);}
   if(d.lic)tags.push('<span class="tag">證照得獎可加分</span>');
   const ratioRow=d.r.map((x,i)=>`<td class="${x?'on':'off'}${state.sel[i]&&x?' sel':''}">${x?fmt(x):'—'}</td>`).join('');
   const tieRow=d.t.map(x=>`<td class="${x?'on':'off'}">${x?'✓':'—'}</td>`).join('');
@@ -370,6 +443,7 @@ function card(d){
    <div class="sec y115">
     <h3>115 年第一階段通過標準</h3>
     ${p115}
+    ${hasScore()?verdictBox(d,d._v):''}
    </div>
   </div>
  </article>`;
@@ -378,7 +452,12 @@ function card(d){
 function render(){
   if(!state.g)return;
   const g=GROUPS[state.g];
-  const list=DATA.filter(match).sort((a,b)=>a.c.localeCompare(b.c));
+  let list=DATA.filter(match).sort((a,b)=>a.c.localeCompare(b.c));
+  const sc=hasScore();
+  if(sc){list.forEach(d=>d._v=verdict(d));}
+  const vc={pass:0,edge:0,fail:0,na:0};if(sc)list.forEach(d=>vc[d._v.k]++);
+  if(sc&&state.vf!=='all')list=list.filter(d=>d._v.k==='pass'||(state.vf==='okedge'&&d._v.k==='edge'));
+  if(sc){const ord={pass:0,edge:1,fail:2,na:3};list.sort((a,b)=>ord[a._v.k]-ord[b._v.k]||a.c.localeCompare(b.c));}
   const any=state.sel.some(Boolean);
   const full=['國文','英文',g.math,'專業一','專業二'];
   const picked=full.filter((s,i)=>state.sel[i]).join('＋');
@@ -387,6 +466,7 @@ function render(){
   $('count').innerHTML=any
     ?`勾選 <b>${picked}</b>（${modeTxt}）：共 <b>${list.length}</b> 個校系${nNew?`，其中 ${nNew} 個為新系科或名稱變更`:''}`
     :`尚未勾選科目，目前列出${g.name}全部 <b>${list.length}</b> 個國立校系`;
+  if(sc)$('count').innerHTML+=`<br>落點（依 115 年標準）：可能通過 <b>${vc.pass}</b>、邊緣 <b>${vc.edge}</b>、未通過 <b>${vc.fail}</b>、無法判斷 <b>${vc.na}</b>`;
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">沒有第一階段只看這些科目的國立校系，試試「不超出勾選範圍」。</div>';
 }
 route();
