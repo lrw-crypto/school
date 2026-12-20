@@ -106,6 +106,11 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 .v-pass{background:#dcfce7;color:#166534}.v-edge{background:var(--warn-soft);color:var(--warn)}.v-fail{background:#fee2e2;color:#991b1b}.v-na{background:#eef1f4;color:#44515e}
 .verdict ul{margin:2px 0 0;padding-left:18px}
 .tag.ok{background:#dcfce7;color:#166534}.tag.ed{background:var(--warn-soft);color:var(--warn)}.tag.no{background:#fee2e2;color:#991b1b}
+.u42{border-top:1px solid var(--line);padding:12px 14px;background:#fbfaf7}
+.u42 h3{font-size:.82rem;margin:0 0 8px;color:#7c2d12}
+.u42 .ucols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.u42 .ucols{grid-template-columns:1fr}}
+.u42 .none{color:var(--muted);font-size:.86rem}
 .subjinfo{font-size:.8rem;color:var(--muted);margin:2px 0 6px}
 </style>
 </head>
@@ -127,6 +132,8 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 <li>點選你報考的群別。</li>
 <li>勾選你想用的統測科目（國文、英文、數學、專業一、專業二）。</li>
 <li>系統列出第一階段只看這幾科的國立校系，並附上 116 年篩選倍率、超額篩選、第二階段比例，以及 115 年第一階段通過標準。</li>
+<li>每個校系也會列出<b>登記分發</b>的 116 年科目成績權重，以及 115 年的權重與最低錄取總分數。</li>
+<li>輸入統測分數後，會同時判斷甄選第一階段能不能通過，以及只靠登記分發有沒有機會錄取。</li>
 </ol>
 </div>
 <div class="groups" id="groups"></div>
@@ -162,9 +169,13 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 <button data-v="ok">只看可能通過</button>
 <button data-v="okedge">通過＋邊緣</button>
 </div>
+<div class="seg" id="uf">
+<button data-v="all" class="on">登記分發：全部</button>
+<button data-v="ok">只看登記分發有機會</button>
+</div>
 <button class="btn" id="clrScore">清除分數</button>
 </div>
-<p class="hint" id="scoreHint">輸入 0～100 分。級分依 115 學年度「各招生群類考科級距表」換算；116 年的級距要等統測放榜後才公布，會因各科最高分不同而略有差異，結果僅供參考。</p>
+<p class="hint" id="scoreHint">輸入 0～100 分。級分依 115 學年度「各招生群類考科級距表」換算；116 年的級距要等統測放榜後才公布，會因各科最高分不同而略有差異，結果僅供參考。登記分發用原始分數乘上各科權重相加，再和 115 年最低錄取總分數比較；沒有輸入分數的科目視為沒有考。</p>
 <div class="row"><input type="search" id="q" placeholder="搜尋學校或系名，例如：北科 機械、高科、營建"></div>
 <p class="hint" id="hint"></p>
 </section>
@@ -179,9 +190,10 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 「篩選倍率」是第一階段依該科級分取前（招生名額×倍率）名；
 「同級分超額篩選」是最後一名同分超過人數時，用打勾科目的級分和再比一次；
 「115 通過標準」依序為各科（或合併科目）最低通過級分，以及同級分超額篩選的級分和。
-115 標準中的「—」代表該科去年不篩選。顯示「新系科或名稱變更」的校系在 115 年沒有同名同群類的資料。
+115 標準中的「—」代表該科去年不篩選。顯示「新系科或名稱變更」的校系在 115 年沒有同名同群類的資料。<br>
+「登記分發」是統測放榜後依總分數分發：各科原始分數 × 權重相加。116 年起每個校系選採 2～5 科（至少 1 科專業科目），權重「—」代表不採計；只要有一科選採科目沒考，就不能登記這個校系。
 </div>
-<p>資料來源：技專校院招生委員會聯合會〈116 學年度四技二專甄選入學 校系科(組)、學程資料檔_輔導考生用-一般組〉、〈116 學年度甄選群(類)別及科目對照表〉與〈115 學年度第一階段各校系科組學程統一入學測驗篩選標準〉（全部群類）。僅收錄一般組、校名含「國立」的校系。報名前請以 <a href="https://www.jctv.ntut.edu.tw/enter42/apply/contents.php?academicYear=116&subId=183" target="_blank" rel="noopener">甄選委員會官方簡章</a> 為準。</p>
+<p>資料來源：技專校院招生委員會聯合會〈116 學年度四技二專甄選入學 校系科(組)、學程資料檔_輔導考生用-一般組〉、〈116 學年度甄選群(類)別及科目對照表〉與〈115 學年度第一階段各校系科組學程統一入學測驗篩選標準〉（全部群類）。登記分發資料來自〈116 學年度四技二專日間部聯合登記分發 校系資料〉（116union42quota.xlsx）、〈115 學年度聯合登記分發 校系資料〉與〈115 學年度各校系科組學程錄取總成績統計表（一般生）〉。僅收錄一般組、校名含「國立」的校系。報名前請以 <a href="https://www.jctv.ntut.edu.tw/enter42/apply/contents.php?academicYear=116&subId=183" target="_blank" rel="noopener">甄選委員會官方簡章</a> 與 <a href="https://www.jctv.ntut.edu.tw/union42/" target="_blank" rel="noopener">登記分發委員會網站</a> 為準。</p>
 </footer>
 
 <!-- 跨考查詢：全部統測甄選群類 -->
@@ -204,6 +216,7 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 
 <script src="data.js"></script>
 <script src="grade.js"></script>
+<script src="u42.js"></script>
 <script>
 const SUBJ = ['國文','英文','數學','專一','專二'];
 // 116 統測群類考科（簡章「甄選群(類)別及科目對照表」）
@@ -239,7 +252,7 @@ const GROUPS = {
 };
 CAT.forEach(([code,g,m,p1,p2,color])=>{GROUPS['g'+code]={name:(code==='09'?'商業與管理群':g),sub:`${code} ${code==='09'?'商業與管理群':g}`,gs:[g],math:'數學'+m,color,dark:darken(color),soft:'#f1f5f9',eg:'學校或系名'};});
 GROUPS.all={name:'全部群類（跨考）',sub:'全部 20 個統測甄選群類',gs:CAT.map(c=>c[1]),math:'數學',color:'#0e7490',dark:'#164e63',soft:'#ecfeff',eg:'北科、高科 資管、設計'};
-const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false, vf:'all', score:[null,null,null,null,null]};
+const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false, vf:'all', uf:'all', score:[null,null,null,null,null]};
 try{const s=JSON.parse(localStorage.getItem('school116score')||'null');if(Array.isArray(s)&&s.length===5)state.score=s;}catch(e){}
 const $ = id=>document.getElementById(id);
 
@@ -290,13 +303,13 @@ function showLevels(){
     if(state.score[i]==null){el.textContent='';continue;}
     el.textContent=(i>=3&&!single)?'級分依各群類換算':`→ ${lv[i]} 級分`;}
 }
-seg('vf','vf');
+seg('vf','vf');seg('uf','uf');
 $('clrScore').addEventListener('click',()=>{state.score=[null,null,null,null,null];localStorage.removeItem('school116score');renderScores();render();});
 function resetFilters(){
   state.sel=[false,false,false,false,false];state.mode='exact';state.grp='all';state.kind='all';state.q='';state.incTie=false;
   $('q').value='';$('incTie').checked=false;
-  state.vf='all';
-  ['mode','kind','vf'].forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));
+  state.vf='all';state.uf='all';
+  ['mode','kind','vf','uf'].forEach(id=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===0)));
 }
 
 function route(){
@@ -315,7 +328,7 @@ function route(){
   root.setProperty('--brand',g.color);root.setProperty('--brand-dark',g.dark);root.setProperty('--brand-soft',g.soft);
   $('home').hidden=true;$('cross').hidden=true;$('query').hidden=false;$('back').hidden=false;
   $('title').textContent=`116 甄選入學｜${g.name} 國立校系查詢`;
-  $('subtitle').textContent='勾選你要使用的統測科目，找出第一階段只看這幾科的國立校系，並對照 115 年第一階段通過標準。';
+  $('subtitle').textContent='勾選你要使用的統測科目，找出第一階段只看這幾科的國立校系，對照 115 年第一階段通過標準，並看登記分發的科目權重與 115 年最低錄取分數。';
   document.title=`草屯商工｜${g.name} 116 甄選查詢`;
   const full=['國文','英文',g.math,'專業一','專業二'];
   $('subjects').innerHTML=full.map((s,i)=>`<label class="subj"><input type="checkbox" data-i="${i}"><span>${s}</span></label>`).join('');
@@ -390,10 +403,56 @@ const VTXT={pass:'✓ 可能通過',edge:'△ 邊緣',fail:'✗ 未通過',na:'�
 function verdictBox(d,v){
   const lv=levels(d.g);
   const same=d.p&&d.p.r.every((x,i)=>Math.abs(x-d.r[i])<1e-9);
-  return `<div class="verdict v-${v.k}"><div class="vh">你的落點：${VTXT[v.k]}</div>
+  return `<div class="verdict v-${v.k}"><div class="vh">甄選第一階段落點：${VTXT[v.k]}</div>
    <div>你的級分：${SUBJ.map((s,i)=>`${s} ${lv[i]==null?'—':lv[i]}`).join('、')}</div>
    ${v.rows?`<ul>${v.rows.map(r=>`<li>${r.label}：你 ${r.v} ／ 115 年最低 ${r.min} ${r.ok?'✓':'✗'}</li>`).join('')}</ul>`:''}
    <div>${v.t}</div>${d.p&&!same?'<div><b>注意：116 年篩選倍率已調整，參考價值較低。</b></div>':''}</div>`;
+}
+// ===== 登記分發 =====
+const u42=d=>U42[d.c+'|'+CATG[d.g].code]||null;
+const sumW=w=>w.reduce((a,b)=>a+b,0);
+const wsum=(w,sc)=>Math.round(w.reduce((a,x,i)=>a+(x?x*(+sc[i]):0),0)*100)/100;
+const f2=n=>(Math.round(n*100)/100).toFixed(2);
+// pass 有機會、edge 邊緣、fail 未達、no 不能登記、na 無法判斷
+function uVerdict(d){
+  const u=u42(d);
+  if(!u||!u.w)return {k:'na',t:'116 年這個群類沒有在登記分發招生'};
+  const sc=state.score;
+  const need=u.w.map((x,i)=>x>0?i:-1).filter(i=>i>=0);
+  const miss=need.filter(i=>sc[i]==null);
+  if(miss.length)return {k:'no',t:`沒有 ${miss.map(i=>SUBJ[i]).join('、')} 的分數。116 年選採科目只要有一科沒考，就不能登記這個校系（有考的話請輸入分數）`};
+  if(need.filter(i=>+sc[i]===0).length>=2)return {k:'no',t:'選採科目有 2 科以上 0 分，未達最低登記標準'};
+  const t116=wsum(u.w,sc);
+  const p=u.p;
+  if(!p)return {k:'na',t:'新系科或名稱變更，沒有 115 年錄取分數可比對',t116};
+  if(p.n<p.q||p.min==null)return {k:'pass',t:`115 年沒有招滿（名額 ${p.q}、錄取 ${p.n}），只要達到登記標準就很有機會`,t116};
+  const same=p.w.every((x,i)=>Math.abs(x-u.w[i])<1e-9);
+  let mine,bar,how;
+  if(same){mine=t116;bar=p.min;how=`你的 116 總分數 ${f2(t116)} ／ 115 最低 ${f2(p.min)}`;}
+  else if(p.w.every((x,i)=>!x||sc[i]!=null)){mine=wsum(p.w,sc);bar=p.min;how=`116 年權重有調整，改用 115 年的權重算你的總分：${f2(mine)} ／ 115 最低 ${f2(p.min)}`;}
+  else{mine=t116/sumW(u.w);bar=p.min/sumW(p.w);how=`116 年權重有調整，而且你沒考 115 年採計的部分科目，改比「加權平均分數」（總分 ÷ 權重和）：你 ${f2(mine)} ／ 115 最低 ${f2(bar)}（推估）`;}
+  const gap=mine-bar;
+  if(gap>=bar*0.03)return {k:'pass',t:how+`，高出 ${f2(gap)} 分`,t116,same};
+  if(gap>=0)return {k:'edge',t:how+`，只高出 ${f2(gap)} 分，處在邊緣`,t116,same};
+  return {k:'fail',t:how+`，還差 ${f2(-gap)} 分`,t116,same};
+}
+const UTXT={pass:'✓ 有機會錄取',edge:'△ 邊緣',fail:'✗ 未達去年分數',no:'✗ 不能登記',na:'— 無法判斷'};
+const wTable=w=>`<table class="rt">${head()}<tr>${w.map(x=>`<td class="${x?'on':'off'}">${x?f2(x):'—'}</td>`).join('')}</tr></table>`;
+function u42Box(d){
+  const u=u42(d);
+  if(!u)return `<div class="u42"><h3>登記分發（統測放榜後依總分數分發）</h3><div class="none">這個校系在 116、115 年的登記分發都找不到同名同群類的資料（可能只開放甄選，或在其他群類招生）。</div></div>`;
+  const nm=u.nm?`<div class="kv"><span class="k">登記分發對應校系</span>${u.nm}${/資安人才|公費生/.test(d.d)?'（登記分發只有一般生名額，不是同一個專班）':''}</div>`:'';
+  const a=u.w?`<div class="kv"><span class="k">志願代碼／群類／一般生名額</span>${u.c}／${u.g}／${u.q} 名</div>
+    <span class="lbl">116 年選採科目成績權重（— 代表不採計）</span>${wTable(u.w)}
+    <div class="kv"><span class="k">滿分</span>${f2(sumW(u.w)*100)} 分</div>`:'<div class="none">116 年這個群類沒有在登記分發招生。</div>';
+  const p=u.p;
+  const b=p?`<div class="kv"><span class="k">志願代碼／名額／錄取人數</span>${p.c}／${p.q} 名／${p.n} 人${p.n<p.q?' <b style="color:var(--brand)">（未招滿）</b>':''}</div>
+    <span class="lbl">115 年科目成績權重</span>${wTable(p.w)}
+    <div class="kv"><span class="k">115 年最低錄取總分數</span><b style="font-size:1.05rem">${p.min==null?'—（無人錄取）':f2(p.min)}</b>${p.tie!=null?`（同分參酌分數 ${f2(p.tie)}）`:''}${u.w&&!p.w.every((x,i)=>Math.abs(x-u.w[i])<1e-9)?'<br><b style="color:var(--warn)">116 年權重已調整</b>':''}</div>`
+    :'<div class="nodata">新系科或名稱變更<br><span style="font-weight:400">115 年登記分發無同名同群類資料</span></div>';
+  let v='';
+  if(hasScore()){const x=d._u;v=`<div class="verdict v-${x.k==='pass'?'pass':x.k==='edge'?'edge':x.k==='na'?'na':'fail'}"><div class="vh">只靠登記分發：${UTXT[x.k]}</div>${x.t116!=null?`<div>你的 116 總分數（依 116 權重）：<b>${f2(x.t116)}</b></div>`:''}<div>${x.t}</div></div>`;}
+  return `<div class="u42"><h3>登記分發（統測放榜後依總分數分發）</h3>${nm}<div class="ucols"><div><span class="lbl" style="font-weight:700;color:#7c2d12">116 年</span>${a}</div><div><span class="lbl" style="font-weight:700;color:#6b4f1d">115 年錄取標準</span>${b}</div></div>${v}</div>`;
 }
 function card(d){
   const ex=extraTie(d);
@@ -404,7 +463,8 @@ function card(d){
   if(d.k==='專科')tags.push('<span class="tag">二專</span>');
   if(!d.p)tags.push('<span class="tag n">新系科或名稱變更</span>');
   if(ex.length)tags.push(`<span class="tag w">超額篩選另看 ${ex.join('、')}</span>`);
-  if(hasScore()){const k=d._v.k;tags.unshift(`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='fail'?'no':''}">${VTXT[k]}</span>`);}
+  if(hasScore()){const k=d._v.k;tags.unshift(`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='fail'?'no':''}">甄選 ${VTXT[k]}</span>`);}
+  if(hasScore()){const k=d._u.k;tags.splice(1,0,`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='na'?'':'no'}">登記分發 ${UTXT[k]}</span>`);}
   if(d.lic)tags.push('<span class="tag">證照得獎可加分</span>');
   const ratioRow=d.r.map((x,i)=>`<td class="${x?'on':'off'}${state.sel[i]&&x?' sel':''}">${x?fmt(x):'—'}</td>`).join('');
   const tieRow=d.t.map(x=>`<td class="${x?'on':'off'}">${x?'✓':'—'}</td>`).join('');
@@ -447,6 +507,7 @@ function card(d){
     ${hasScore()?verdictBox(d,d._v):''}
    </div>
   </div>
+  ${u42Box(d)}
  </article>`;
 }
 
@@ -455,8 +516,10 @@ function render(){
   const g=GROUPS[state.g];
   let list=DATA.filter(match).sort((a,b)=>a.c.localeCompare(b.c));
   const sc=hasScore();
-  if(sc){list.forEach(d=>d._v=verdict(d));}
+  if(sc){list.forEach(d=>{d._v=verdict(d);d._u=uVerdict(d);});}
   const vc={pass:0,edge:0,fail:0,na:0};if(sc)list.forEach(d=>vc[d._v.k]++);
+  const uc={pass:0,edge:0,fail:0,no:0,na:0};if(sc)list.forEach(d=>uc[d._u.k]++);
+  if(sc&&state.uf==='ok')list=list.filter(d=>d._u.k==='pass'||d._u.k==='edge');
   if(sc&&state.vf!=='all')list=list.filter(d=>d._v.k==='pass'||(state.vf==='okedge'&&d._v.k==='edge'));
   if(sc){const ord={pass:0,edge:1,fail:2,na:3};list.sort((a,b)=>ord[a._v.k]-ord[b._v.k]||a.c.localeCompare(b.c));}
   const any=state.sel.some(Boolean);
@@ -467,7 +530,7 @@ function render(){
   $('count').innerHTML=any
     ?`勾選 <b>${picked}</b>（${modeTxt}）：共 <b>${list.length}</b> 個校系${nNew?`，其中 ${nNew} 個為新系科或名稱變更`:''}`
     :`尚未勾選科目，目前列出${g.name}${sc&&state.vf!=='all'?'':'全部 '}<b>${list.length}</b> 個國立校系${sc&&state.vf!=='all'?`（只顯示${state.vf==='ok'?'可能通過':'可能通過＋邊緣'}）`:''}`;
-  if(sc)$('count').innerHTML+=`<br>落點（依 115 年標準）：可能通過 <b>${vc.pass}</b>、邊緣 <b>${vc.edge}</b>、未通過 <b>${vc.fail}</b>、無法判斷 <b>${vc.na}</b>`;
+  if(sc)$('count').innerHTML+=`<br>甄選第一階段（依 115 年標準）：可能通過 <b>${vc.pass}</b>、邊緣 <b>${vc.edge}</b>、未通過 <b>${vc.fail}</b>、無法判斷 <b>${vc.na}</b>`+`<br>只靠登記分發（依 115 年最低錄取分數）：有機會 <b>${uc.pass}</b>、邊緣 <b>${uc.edge}</b>、未達 <b>${uc.fail}</b>、不能登記 <b>${uc.no}</b>、無法判斷 <b>${uc.na}</b>`+(state.uf==='ok'?'（目前只顯示登記分發有機會＋邊緣）':'');
   $('list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">沒有第一階段只看這些科目的國立校系，試試「不超出勾選範圍」。</div>';
 }
 route();
