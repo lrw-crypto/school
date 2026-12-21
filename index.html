@@ -111,6 +111,12 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 .u42 .ucols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:600px){.u42 .ucols{grid-template-columns:1fr}}
 .u42 .none{color:var(--muted);font-size:.86rem}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:#fff;border-radius:11px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.lhead{grid-column:1/-1;margin:10px 2px 0;font-size:1.08rem}
+.lhead small{display:block;font-weight:400;color:var(--muted);font-size:.84rem;margin-top:2px}
+.tag.dream{background:#fae8ff;color:#a21caf}
 .subjinfo{font-size:.8rem;color:var(--muted);margin:2px 0 6px}
 </style>
 </head>
@@ -141,16 +147,22 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 
 <!-- 查詢頁 -->
 <section id="query" hidden>
+<div class="tabs" id="tabs">
+<button data-v="pick" class="on">依勾選科目查詢</button>
+<button data-v="all">依成績找機會（不分科目）</button>
+</div>
 <section class="panel">
+<div id="pickBox">
 <h2>① 勾選統測科目</h2>
 <div class="subjects" id="subjects"></div>
-<div class="row">
+<div class="row" id="modeRow">
 <div class="seg" id="mode">
 <button data-v="exact" class="on">只看這幾科（完全相同）</button>
 <button data-v="subset">不超出勾選範圍</button>
 <button data-v="any">至少含一科</button>
 </div>
 <label class="chk"><input type="checkbox" id="incTie"> 同級分超額篩選的科目也必須在勾選範圍內</label>
+</div>
 </div>
 <div class="row">
 <div class="seg" id="grp"></div>
@@ -161,9 +173,10 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 <button data-v="專科">國立專科</button>
 </div>
 </div>
-<h2 style="margin-top:16px">② 輸入統測分數（選填，用 115 年級距換算級分並判斷落點）</h2>
+<h2 style="margin-top:16px" id="scoreH">② 輸入統測分數（選填，用 115 年級距換算級分並判斷落點）</h2>
 <div class="scores" id="scores"></div>
 <div class="row">
+<div id="pickOnly" style="display:contents">
 <div class="seg" id="vf">
 <button data-v="all" class="on">全部落點</button>
 <button data-v="ok">只看可能通過</button>
@@ -172,6 +185,7 @@ select.gsel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font
 <div class="seg" id="uf">
 <button data-v="all" class="on">登記分發：全部</button>
 <button data-v="ok">只看登記分發有機會</button>
+</div>
 </div>
 <button class="btn" id="clrScore">清除分數</button>
 </div>
@@ -252,7 +266,7 @@ const GROUPS = {
 };
 CAT.forEach(([code,g,m,p1,p2,color])=>{GROUPS['g'+code]={name:(code==='09'?'商業與管理群':g),sub:`${code} ${code==='09'?'商業與管理群':g}`,gs:[g],math:'數學'+m,color,dark:darken(color),soft:'#f1f5f9',eg:'學校或系名'};});
 GROUPS.all={name:'全部群類（跨考）',sub:'全部 20 個統測甄選群類',gs:CAT.map(c=>c[1]),math:'數學',color:'#0e7490',dark:'#164e63',soft:'#ecfeff',eg:'北科、高科 資管、設計'};
-const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false, vf:'all', uf:'all', score:[null,null,null,null,null]};
+const state = {g:null, sel:[false,false,false,false,false], mode:'exact', grp:'all', kind:'all', q:'', incTie:false, vf:'all', uf:'all', tab:'pick', score:[null,null,null,null,null]};
 try{const s=JSON.parse(localStorage.getItem('school116score')||'null');if(Array.isArray(s)&&s.length===5)state.score=s;}catch(e){}
 const $ = id=>document.getElementById(id);
 
@@ -304,6 +318,14 @@ function showLevels(){
     el.textContent=(i>=3&&!single)?'級分依各群類換算':`→ ${lv[i]} 級分`;}
 }
 seg('vf','vf');seg('uf','uf');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.tab=b.dataset.v;applyTab();render();});
+function applyTab(){
+  const all=state.tab==='all';
+  $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===state.tab));
+  $('pickBox').hidden=all;$('pickOnly').hidden=all;$('reset').hidden=all;
+  if(state.g)$('subtitle').textContent=all?'輸入五科統測分數，不用先選科目：先列出差 1～2 級分的夢幻校系（最多 10 個），再列出所有有機會通過第一階段的校系。':'勾選你要使用的統測科目，找出第一階段只看這幾科的國立校系，對照 115 年第一階段通過標準，並看登記分發的科目權重與 115 年最低錄取分數。';
+  $('scoreH').textContent=all?'輸入五科統測分數（換算級分後，不分科目組合，列出夢幻校系和所有有機會的校系）':'② 輸入統測分數（選填，用 115 年級距換算級分並判斷落點）';
+}
 $('clrScore').addEventListener('click',()=>{state.score=[null,null,null,null,null];localStorage.removeItem('school116score');renderScores();render();});
 function resetFilters(){
   state.sel=[false,false,false,false,false];state.mode='exact';state.grp='all';state.kind='all';state.q='';state.incTie=false;
@@ -333,7 +355,7 @@ function route(){
   const full=['國文','英文',g.math,'專業一','專業二'];
   $('subjects').innerHTML=full.map((s,i)=>`<label class="subj"><input type="checkbox" data-i="${i}"><span>${s}</span></label>`).join('');
   $('subjects').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{state.sel[+e.target.dataset.i]=e.target.checked;render();}));
-  renderScores();
+  renderScores();applyTab();
   const grpEl=$('grp');
   if(g.gs.length>3){grpEl.hidden=false;grpEl.innerHTML=`<select class="gsel" aria-label="群類"><option value="all">全部群類</option>${CAT.map(c=>`<option value="${c[1]}">${c[0]} ${c[1]}</option>`).join('')}</select>`;
     grpEl.querySelector('select').addEventListener('change',e=>{state.grp=e.target.value;render();});}
@@ -399,6 +421,8 @@ function verdict(d){
   if(last&&last.eq)return {k:'edge',t:`剛好等於最後一關 ${last.label}(${last.min})，處在邊緣`,rows};
   return {k:'pass',t:'各關級分都達到 115 年最低標準',rows};
 }
+// 差幾級分：未通過的各關，最低級分減去你的級分，加總
+const short=v=>v.rows?v.rows.reduce((a,r)=>a+Math.max(0,r.min-r.v),0):99;
 const VTXT={pass:'✓ 可能通過',edge:'△ 邊緣',fail:'✗ 未通過',na:'— 無法判斷'};
 function verdictBox(d,v){
   const lv=levels(d.g);
@@ -465,6 +489,7 @@ function card(d){
   if(ex.length)tags.push(`<span class="tag w">超額篩選另看 ${ex.join('、')}</span>`);
   if(hasScore()){const k=d._v.k;tags.unshift(`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='fail'?'no':''}">甄選 ${VTXT[k]}</span>`);}
   if(hasScore()){const k=d._u.k;tags.splice(1,0,`<span class="tag ${k==='pass'?'ok':k==='edge'?'ed':k==='na'?'':'no'}">登記分發 ${UTXT[k]}</span>`);}
+  if(d._dream)tags.unshift(`<span class="tag dream">★ 夢幻：差 ${d._dream} 級分</span>`);
   if(d.lic)tags.push('<span class="tag">證照得獎可加分</span>');
   const ratioRow=d.r.map((x,i)=>`<td class="${x?'on':'off'}${state.sel[i]&&x?' sel':''}">${x?fmt(x):'—'}</td>`).join('');
   const tieRow=d.t.map(x=>`<td class="${x?'on':'off'}">${x?'✓':'—'}</td>`).join('');
@@ -511,8 +536,27 @@ function card(d){
  </article>`;
 }
 
+function renderAll(){
+  const g=GROUPS[state.g];
+  const base=DATA.filter(d=>g.gs.includes(d.g)&&(state.grp==='all'||d.g===state.grp)&&(state.kind==='all'||d.k===state.kind)&&(!state.q||(()=>{const hay=d.s+d.d+d.g+d.c;return norm(state.q).split(/\s+/).every(w=>hay.includes(w)||hay.includes(w.replace(/系$/,'')));})()));
+  if(!hasScore()){$('count').innerHTML=`請先輸入統測分數。輸入後會從${g.name}全部 <b>${base.length}</b> 個國立校系中，不分科目組合列出你的夢幻校系和有機會的校系。`;$('list').innerHTML='';return;}
+  base.forEach(d=>{d._v=verdict(d);d._u=uVerdict(d);});
+  const chance=base.filter(d=>d._v.k==='pass'||d._v.k==='edge').sort((a,b)=>(a._v.k==='edge')-(b._v.k==='edge')||a.c.localeCompare(b.c));
+  const dreamAll=base.filter(d=>d._v.k==='fail'&&d.p&&d.p.ok!=='否'&&short(d._v)>=1&&short(d._v)<=2).sort((a,b)=>short(a._v)-short(b._v)||a.c.localeCompare(b.c));
+  const dream=dreamAll.slice(0,10);
+  dream.forEach(d=>d._dream=short(d._v));chance.forEach(d=>d._dream=0);
+  const na=base.filter(d=>d._v.k==='na').length;
+  $('count').innerHTML=`${g.name}全部 <b>${base.length}</b> 個國立校系（不分科目組合，依 115 年第一階段標準）：夢幻校系 <b>${dream.length}</b> 個${dreamAll.length>10?`（差 1～2 級分的共有 ${dreamAll.length} 個，只列差最少的 10 個）`:''}、有機會 <b>${chance.length}</b> 個${na?`、無法判斷 ${na} 個（新系科或缺分數）`:''}`;
+  let h='';
+  if(dream.length)h+=`<h2 class="lhead">★ 夢幻校系（差 1～2 級分）<small>這些校系第一階段只差一點點，衝衝看。依差距由小到大排列，最多列 10 個。</small></h2>`+dream.map(card).join('');
+  h+=`<h2 class="lhead">✓ 有機會的校系（${chance.length} 個）<small>你的級分達到 115 年第一階段各關最低標準；「邊緣」是剛好等於最後一關。卡片上的倍率表可以看出這個校系看哪幾科。</small></h2>`;
+  h+=chance.length?chance.map(card).join(''):'<div class="empty" style="grid-column:1/-1">目前沒有達到 115 年標準的校系，可以先看上面的夢幻校系。</div>';
+  $('list').innerHTML=h;
+}
 function render(){
   if(!state.g)return;
+  DATA.forEach(d=>d._dream=0);
+  if(state.tab==='all')return renderAll();
   const g=GROUPS[state.g];
   let list=DATA.filter(match).sort((a,b)=>a.c.localeCompare(b.c));
   const sc=hasScore();
